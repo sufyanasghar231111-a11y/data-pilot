@@ -32,7 +32,7 @@ export default async function DashBoard() {
     }
 
     if (payload.role === 'BUSINESS_OWNER') {
-        redirect('/owner/dashboard')
+        redirect('/owner/business')
     }
 
     if (payload.role === 'BUSINESS_ANALYST') {

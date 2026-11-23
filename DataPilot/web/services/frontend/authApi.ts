@@ -15,3 +15,11 @@ export const tokenRotationApi = () => {
 export const logoutApi = () => {
     return api.get('/auth/logout')
 }
+
+export const getUser = () => {
+    return api.get('/auth/get-user')
+}
+
+export const otpVerifyApi = (data: { otp: string }) => {
+    return api.post('/auth/otp-verify', data)
+}

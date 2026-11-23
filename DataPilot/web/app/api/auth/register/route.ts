@@ -1,19 +1,12 @@
-import { createRefreshToken } from "@/libs/auth/refreshToken"
-import prisma from "@/libs/db"
-import crypto from "crypto";
 import { AuthService } from "@/services/backend/auth.service"
+import { SignJWT } from "jose"
 import { cookies } from "next/headers"
 import { NextRequest } from "next/server"
-import { createAccessToken } from "@/libs/auth/accessToken";
 
 export async function POST(request: NextRequest) {
     try {
 
         const body = await request.json()
-        const forwardedFor = request.headers.get('x-forwarded-for')
-        const ip = forwardedFor?.split(',')[0].trim() ?? 'Unknown'
-
-        const userAgent = request.headers.get('user-agent') ?? 'Unknown'
 
         const user = await AuthService.register(
             body.username,
@@ -22,39 +15,33 @@ export async function POST(request: NextRequest) {
             body.role
         )
 
-        const refreshToken = await createRefreshToken(user.id, user.role)
-        const refreshHash = crypto.createHash('sha256').update(refreshToken).digest('hex')
+        const secret = new TextEncoder().encode(process.env.REFRESH_TOKEN)
 
-        const session = await prisma.logout.create(
-            {
-                data: {
-                    userId: user.id,
-                    refreshHash,
-                    ip,
-                    userAgent
-                }
-            }
-        )
-
-        const accessToken = await createAccessToken(user.id, user.role, session.id)
+        const register = await new SignJWT({
+            userId: user.id,
+            email: user.email
+        }).setProtectedHeader({ alg: "HS256" })
+            .setIssuedAt()
+            .setExpirationTime('10m')
+            .sign(secret)
 
         const cookieStore = await cookies()
 
-        cookieStore.set('refreshToken', refreshToken,
-            {
-                sameSite: 'lax',
-                httpOnly: true,
-                secure: process.env.NODE_ENV === 'production',
-                maxAge: 7 * 24 * 60 * 60,
-                path: '/'
-            }
-        )
+        cookieStore.set('register', register, {
+            httpOnly: true,
+            sameSite: 'lax',
+            secure: process.env.NODE_ENV === 'production',
+            maxAge: 600,
+            path: '/'
+        })
+
+
 
         return Response.json(
             {
                 message: "successful register",
                 user,
-                accessToken
+                // accessToken
             },
             {
                 status: 200

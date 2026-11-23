@@ -6,6 +6,7 @@ import crypto from 'crypto'
 import { createAccessToken } from "@/libs/auth/accessToken";
 import { cookies } from "next/headers";
 import { AppError } from "@/utils/AppError";
+import { createSignUrl } from "@/utils/supabaseSignUrl";
 
 export async function GET(request: NextRequest) {
     try {
@@ -15,6 +16,12 @@ export async function GET(request: NextRequest) {
         const userAgent = request.headers.get('user-agent') ?? 'Unknown'
 
         const user = await AuthService.tokenRotation()
+
+        let signedUrl: string | null = null
+
+        if (user.pfp) {
+            signedUrl = await createSignUrl(user.pfp)
+        }
 
         const refreshToken = await createRefreshToken(user.id, user.role)
         const refreshHash = crypto.createHash('sha256').update(refreshToken).digest('hex')
@@ -45,7 +52,10 @@ export async function GET(request: NextRequest) {
         return Response.json(
             {
                 message: "Successful get",
-                user,
+                user: {
+                    ...user,
+                    pfp: signedUrl
+                },
                 accessToken
             },
             {

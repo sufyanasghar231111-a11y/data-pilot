@@ -1,6 +1,7 @@
 "use client"
 import { setAccessToken } from "@/libs/tokenGeneration";
-import { loginApi, logoutApi, registerApi, tokenRotationApi } from "@/services/frontend/authApi";
+import { loginApi, logoutApi, otpVerifyApi, registerApi, tokenRotationApi } from "@/services/frontend/authApi";
+import { getImageApi } from "@/services/frontend/settingApi";
 import { AuthUser } from "@/types/userType";
 import { tryCatch } from "@/utils/tryCatch";
 import { useRouter } from "next/navigation";
@@ -37,11 +38,19 @@ type AuthProviderType = {
     setUser: React.Dispatch<React.SetStateAction<AuthUser | null>>;
     authReady: boolean;
     setAuthReady: React.Dispatch<React.SetStateAction<boolean>>;
+    initialization: () => void;
+}
+
+type OtpType = {
+    otpInput: string
+    setOtpInput: React.Dispatch<React.SetStateAction<string>>;
+    otpVerify: () => void;
 }
 
 export const loginProvider = createContext<LoginType | null>(null)
 export const registerProvider = createContext<RegisterType | null>(null)
 export const authProvider = createContext<AuthProviderType | null>(null)
+export const otpProvider = createContext<OtpType | null>(null)
 
 export default function AuthContext({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<AuthUser | null>(null)
@@ -58,6 +67,7 @@ export default function AuthContext({ children }: { children: ReactNode }) {
     })
 
     const [authReady, setAuthReady] = useState<boolean>(false)
+    const [otpInput, setOtpInput] = useState('')
 
     function handleChangeLogin(e: { target: { name: string; value: string; }; }) {
         setLoginUser((prev) => ({
@@ -74,6 +84,23 @@ export default function AuthContext({ children }: { children: ReactNode }) {
     }
 
     const router = useRouter()
+
+    const ProfileImage = async () => {
+        const [res, error] = await tryCatch(getImageApi())
+
+        if (error) {
+            console.log(error);
+            return
+        }
+
+        setUser((prev) => {
+            if (!prev) return prev
+            return {
+                ...prev,
+                pfp: res?.data.user
+            }
+        })
+    }
 
     async function handleLogin(e: { preventDefault: () => void; }) {
         e.preventDefault()
@@ -108,11 +135,7 @@ export default function AuthContext({ children }: { children: ReactNode }) {
             return
         }
 
-        setUser(res?.data.user)
-        setAccessToken(res?.data.user)
-        if (res?.data.user) {
-            router.push('/dashboard')
-        }
+        router.push('/auth/otp')
     }
 
     async function initialization() {
@@ -159,11 +182,46 @@ export default function AuthContext({ children }: { children: ReactNode }) {
 
     }
 
+    useEffect(() => {
+        if (!authReady) return
+        const interval = setInterval(
+            ProfileImage,
+            50 * 60 * 1000
+        )
+
+        return () => clearInterval(interval)
+
+    }, [authReady])
+
+
+    async function otpVerify() {
+        const [res, error] = await tryCatch(otpVerifyApi({
+            otp: otpInput
+        }))
+
+        if (error) {
+            console.log(error);
+            setUser(null)
+            setAccessToken(null)
+            return
+        }
+
+        setUser(res?.data.user)
+        setAccessToken(res?.data.accessToken)
+
+        if (res?.data.user) {
+            router.push('/dashboard')
+        }
+
+    }
+
     return (
         <loginProvider.Provider value={{ handleChangeLogin, loginUser, setLoginUser, handleLogin, handleLogout }}>
             <registerProvider.Provider value={{ handleChangeRegister, registerInput, setRegisterInput, handleSubmit }}>
-                <authProvider.Provider value={{ user, setUser, setAuthReady, authReady }}>
-                    {children}
+                <authProvider.Provider value={{ user, setUser, setAuthReady, authReady, initialization }}>
+                    <otpProvider.Provider value={{ otpInput, setOtpInput, otpVerify }}>
+                        {children}
+                    </otpProvider.Provider>
                 </authProvider.Provider>
             </registerProvider.Provider>
         </loginProvider.Provider>
@@ -173,7 +231,7 @@ export default function AuthContext({ children }: { children: ReactNode }) {
 export function useLogin() {
     const context = useContext(loginProvider)
     if (!context) {
-        throw new Error('uselogin must ne inside loginProvider')
+        throw new Error('uselogin must be inside loginProvider')
     }
     return context
 }
@@ -181,7 +239,7 @@ export function useLogin() {
 export function useRegister() {
     const context = useContext(registerProvider)
     if (!context) {
-        throw new Error('useRegister must ne inside registerProvider')
+        throw new Error('useRegister must be inside registerProvider')
     }
     return context
 }
@@ -189,8 +247,16 @@ export function useRegister() {
 export function useAuth() {
     const context = useContext(authProvider)
     if (!context) {
-        throw new Error('useAuth must ne inside authProvider')
+        throw new Error('useAuth must be inside authProvider')
     }
     return context
 }
 
+export function useOtp() {
+    const context = useContext(otpProvider)
+
+    if (!context) {
+        throw new Error('otpProvider must ne inside useOtp')
+    }
+    return context
+}

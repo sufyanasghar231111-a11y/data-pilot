@@ -18,10 +18,10 @@ export const tokenRotation = axios.create({
 
 api.interceptors.request.use((config) => {
     const token = getAccessToken()
-
-    if (!token) {
+    
+    if (token) {
         config.headers = config.headers || {}
-        config.headers.Authorization = 'Bearer '
+        config.headers.Authorization = `Bearer ${token}`
     }
 
     return config

@@ -18,16 +18,36 @@ model User {
   id          String            @id @default(cuid())
   username    String            @unique
   email       String            @unique
-  password    String            
+  password    String?            
   pfp         String            @default("")
   timeZone    String            @default("Asia/Karachi")
   dateFormat  String            @default("YYYY-MM-DD")
+  verify      Boolean           @default(false)
 
   role        Role              @default(BUSINESS_OWNER)
   createdAt   DateTime          @default(now())
+  resetToken  String?
+  resetTokenExpire   DateTime?
 
   logout      Logout[]
+  owner       Business[]
+  member      BusinessMember[]
+  userData    Dataset[]
+  reportOwner Report[]
+  account     Account[]
 
+}
+
+model Account {
+  id                String        @id @default(cuid())
+  userId            String
+  provider          String
+  providerAccountId String
+
+  user              User          @relation(fields:[userId], references:[id], onDelete:Cascade)
+
+  @@unique([providerAccountId, provider])
+  @@index([userId])
 }
 
 model Logout {
@@ -42,7 +62,153 @@ model Logout {
   user        User              @relation(fields:[userId], references:[id], onDelete:Cascade)
 }
 
+model Business {
+  id           String          @id @default(cuid())
+  name         String
+  description  String?
+  industry     String?
+  OwnerId      String
+  status       BusinessStatus  @default(ACTIVE)
+
+  owner        User            @relation(fields:[OwnerId], references:[id])
+
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  business     BusinessMember[]
+  businessData Dataset[]
+  invitation   Invitation[]
+  reportBusiness Report[]
+
+  @@index([OwnerId])
+
+}
+
+model BusinessMember {
+  id           String          @id @default(cuid())
+  userId       String
+  businessId   String
+  role         BusinessRole
+
+  user         User            @relation(fields:[userId], references:[id])
+  business     Business        @relation(fields:[businessId], references:[id])
+
+  createdAt    DateTime        @default(now())
+
+  @@unique([userId, businessId])
+
+  @@index([businessId])
+
+}
+
+model Dataset {
+  id           String          @id @default(cuid())
+  userId       String
+  businessId   String
+
+  fileName     String
+  originalFilePath String
+  processFilePath  String?
+
+  status       DatasetStatus   @default(PENDING)
+  errormessage String?
+
+  totalRows    Int?
+  processRows  Int?
+  removeDuplicates  Int?
+
+  user         User            @relation(fields:[userId], references:[id])
+  business     Business        @relation(fields:[businessId], references:[id])
+
+  createdAt    DateTime        @default(now())
+  completedAt  DateTime?
+  updatedAt    DateTime        @updatedAt
+
+  @@index([businessId])
+  @@index([userId])
+  @@index([status])
+
+}
+
+model Invitation{
+  id           String          @id @default(cuid())
+  email        String
+  tokenHash    String          @unique
+  businessId   String
+  role         BusinessRole
+  expireAt     DateTime
+  acceptedAt   DateTime?
+  status       InvitationStatus @default(PENDING)
+  createdAt    DateTime        @default(now())
+
+  invitation   Business        @relation(fields:[businessId], references:[id])
+}
+
+model Report {
+  id           String          @id @default(cuid())
+  ownerId      String
+  businessId   String?
+  reportName   String
+  reportType   ReportType
+  format       FormatType
+  fileUrl      String?
+  status       ReportStatus   @default(GENERATING) 
+  createdAt    DateTime       @default(now())
+  downloadAt   DateTime?
+  downloadCount  Int          @default(0)
+
+  reportOwner    User            @relation(fields:[ownerId], references:[id])
+  reportBusiness Business?       @relation(fields:[businessId], references:[id], onDelete:SetNull)
+
+  @@index([ownerId])
+  @@index([businessId])
+  @@index([ownerId, createdAt])
+
+}
+
 enum Role {
   BUSINESS_ANALYST
   BUSINESS_OWNER
+}
+
+enum BusinessRole {
+  ANALYST
+  OWNER
+}
+
+enum DatasetStatus{
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum BusinessStatus {
+  ACTIVE
+  SUSPENDED
+  INACTIVE
+}
+
+enum InvitationStatus {
+    PENDING
+    ACCEPTED
+    EXPIRED
+    REVOKED
+}
+
+enum ReportType {
+  SALES
+  REVENUE
+  TEAM
+}
+
+enum FormatType{
+  CSV
+  PDF
+}
+
+enum ReportStatus{
+  GENERATING
+  COMPLETED
+  FAILED
 }

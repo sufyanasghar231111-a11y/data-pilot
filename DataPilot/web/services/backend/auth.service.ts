@@ -6,6 +6,9 @@ import bcrypt from "bcryptjs";
 import { jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { NextRequest } from "next/server";
+import { resend } from "./owner.service";
+import { htmlGenerate, otpGenerate } from "@/utils/createOtp";
+import redis from "@/libs/redis";
 
 export class AuthService {
     static async register(username: string, email: string, password: string, role: Role) {
@@ -22,12 +25,41 @@ export class AuthService {
         )
 
         if (alreadyExist) {
-            throw new Error('User is already exist')
+
+            if (alreadyExist.verify) {
+                throw new AppError('User is already exist', 400)
+            }
+
+            if (!alreadyExist.verify) {
+
+                const otp = otpGenerate()
+
+                const html = htmlGenerate(otp)
+                const hashedOtp = await bcrypt.hash(String(otp), 10);
+
+                await redis.set(
+                    `otp:${email}`,
+                    hashedOtp,
+                    "EX",
+                    900
+                )
+
+                const { data, error } = await resend.emails.send({
+                    from: 'DataPilot <onboarding@resend.dev>',
+                    to: email,
+                    subject: 'Otp Verify',
+                    html
+                })
+
+                return alreadyExist
+
+            }
+
         }
 
         const hashPassword = await bcrypt.hash(password, 10)
 
-        const register = await prisma.user.create(
+        const user = await prisma.user.create(
             {
                 data: {
                     username,
@@ -38,7 +70,34 @@ export class AuthService {
             }
         )
 
-        return register
+        const otp = otpGenerate()
+
+        const html = htmlGenerate(otp)
+        const hashedOtp = await bcrypt.hash(String(otp), 10);
+
+        await redis.set(
+            `otp:${email}`,
+            hashedOtp,
+            "EX",
+            900
+        )
+
+
+
+        const { data, error } = await resend.emails.send({
+            from: 'DataPilot <onboarding@resend.dev>',
+            to: email,
+            subject: 'Otp Verify',
+            html
+        })
+
+        if (error) {
+            await redis.del(`otp:${email}`)
+            throw new Error(error.message)
+        }
+
+
+        return user
 
     }
 
@@ -56,9 +115,18 @@ export class AuthService {
             }
         )
 
+        if (!user?.verify) {
+            throw new AppError('user is not verify', 400)
+        }
+
         if (!user) {
             throw new Error('user is not found')
         }
+
+        if (!user.password) {
+            throw new Error('Incorrect Password')
+        }
+
 
         const hashPassword = await bcrypt.compare(password, user.password)
         if (!hashPassword) {

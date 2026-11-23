@@ -1,0 +1,19 @@
+import OwnerLeftSide from "@/components/ownerpagecomponent/OwnerLeftSide";
+import allowedPage from "@/libs/auth/allowedPage";
+import { ReactNode } from "react";
+export const instant = false
+export default async function Layout({ children }: { children: ReactNode }) {
+    await allowedPage('BUSINESS_OWNER')
+    return (
+        <div className="w-full h-screen relative flex">
+            
+                <div className="w-[20%] h-[100%] ">
+                    <OwnerLeftSide />
+                </div>
+                <div className="w-[80%] min-h-screen  bg-[#0B1224]">
+                    {children}
+                </div>
+           
+        </div>
+    )
+}

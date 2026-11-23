@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import AuthContext from "@/contexts/authContext";
+import BusinessContext from "@/contexts/BusinessContext";
+import StoreProvider from "@/store/StoreProvider";
+import AnalystContext from "@/contexts/AnalystContext";
+import AnalyticContext from "@/contexts/AnalyticContext";
+import OwnerSettingContext from "@/contexts/OwnerSettingContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,11 +30,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
-        <AuthContext>
-          <div>
-            {children}
-          </div>
-        </AuthContext>
+        <StoreProvider>
+          <AuthContext>
+            <BusinessContext>
+              <AnalystContext>
+                <AnalyticContext>
+                  <OwnerSettingContext>
+                    <div>
+                      {children}
+                    </div>
+                  </OwnerSettingContext>
+                </AnalyticContext>
+              </AnalystContext>
+            </BusinessContext>
+          </AuthContext>
+        </StoreProvider>
       </body>
     </html>
   );

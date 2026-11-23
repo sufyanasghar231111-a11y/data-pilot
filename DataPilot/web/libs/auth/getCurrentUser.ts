@@ -24,7 +24,7 @@ export default async function GetCurrentUser() {
     }
 
     if (payload.role === 'BUSINESS_OWNER') {
-        redirect('/owner/dashboard')
+        redirect('/owner/business')
     }
 
     if (payload.role === 'BUSINESS_ANALYST') {
