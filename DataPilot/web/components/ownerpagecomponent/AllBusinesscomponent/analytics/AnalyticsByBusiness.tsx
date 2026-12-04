@@ -2,15 +2,15 @@
 import { RiBuilding2Line } from "@remixicon/react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 
+export const data = [
+    { label: "TechNova Solutions", value: 10, revenue: 45000, percentage: 45, color: "#8b5cf6" },
+    { label: "CloudSphere Ltd", value: 4, revenue: 25000, percentage: 25, color: "#3b82f6" },
+    { label: "PixelCraft Studio", value: 3, revenue: 15000, percentage: 15, color: "#06b6d4" },
+    { label: "NexGen Retail", value: 1, revenue: 10000, percentage: 10, color: "#10b981" },
+    { label: "Vertex Analytics", value: 7, revenue: 5000, percentage: 5, color: "#f97316" },
+]
 export default function AnalyticsByBusiness() {
 
-    const data = [
-        { label: "TechNova Solutions", value: 10, revenue: 45000, percentage: 45, color: "#8b5cf6" },
-        { label: "CloudSphere Ltd", value: 4, revenue: 25000, percentage: 25, color: "#3b82f6" },
-        { label: "PixelCraft Studio", value: 3, revenue: 15000, percentage: 15, color: "#06b6d4" },
-        { label: "NexGen Retail", value: 1, revenue: 10000, percentage: 10, color: "#10b981" },
-        { label: "Vertex Analytics", value: 7, revenue: 5000, percentage: 5, color: "#f97316" },
-    ]
 
 
     return (

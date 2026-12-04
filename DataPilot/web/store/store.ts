@@ -1,12 +1,14 @@
 import { configureStore } from "@reduxjs/toolkit"
 import { addAnalystReducer, businessCreateReducer, singleBusinessReducer, updateBusinessModalReducer } from "./slice/businessSlice"
+import { settingCustomTabReducer } from "./slice/settingSlice"
 export const makeStore = () => {
     return configureStore({
         reducer: {
             singleBusiness: singleBusinessReducer,
             addAnalyst: addAnalystReducer,
             businessCreateModal: businessCreateReducer,
-            updateBusinessModal: updateBusinessModalReducer
+            updateBusinessModal: updateBusinessModalReducer,
+            settingCustomTab:settingCustomTabReducer
         }
     })
 }

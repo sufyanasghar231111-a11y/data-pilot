@@ -232,20 +232,61 @@ export class OwnerService {
             }
         )
 
-        const updateInvitation = await prisma.invitation.update(
-            {
-                where: {
-                    id: id,
-                    status: 'PENDING',
-                    email: user?.email
-                },
-                data: {
-                    status: 'ACCEPTED'
-                }
-            }
-        )
+        if (!user?.email) {
+            throw new Error("User not found")
+        }
 
-        return updateInvitation
+        return await prisma.$transaction(async (tx) => {
+
+            const invitation = await tx.invitation.findFirst(
+                {
+                    where: {
+                        id,
+                        status: 'PENDING',
+                        email: user.email
+                    }
+                }
+            )
+
+            if (!invitation) {
+                throw new Error("Invitation not found or already accepted")
+            }
+
+            const updateInvitation = await tx.invitation.update(
+                {
+                    where: {
+                        id: id,
+                        status: 'PENDING',
+                        email: user?.email
+                    },
+                    data: {
+                        status: 'ACCEPTED'
+                    }
+                }
+            )
+
+            await tx.businessMember.upsert(
+                {
+                    where: {
+                        userId_businessId: {
+                            userId: analyst.userId,
+                            businessId: invitation.businessId
+                        }
+                    },
+                    update: {
+                        role: invitation.role
+                    },
+                    create: {
+                        userId: analyst.userId,
+                        businessId: invitation.businessId,
+                        role: 'ANALYST'
+                    }
+                }
+            )
+
+            return updateInvitation
+
+        })
     }
 
     static async RejectInvitation(request: NextRequest, id: string) {

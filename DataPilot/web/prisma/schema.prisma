@@ -79,6 +79,7 @@ model Business {
   businessData Dataset[]
   invitation   Invitation[]
   reportBusiness Report[]
+  processBusiness ProcessedData[]
 
   @@index([OwnerId])
 
@@ -124,9 +125,26 @@ model Dataset {
   completedAt  DateTime?
   updatedAt    DateTime        @updatedAt
 
+  dataset      ProcessedData[]    
+
   @@index([businessId])
   @@index([userId])
   @@index([status])
+
+}
+
+model ProcessedData {
+  id           String          @id @default(cuid())
+  datasetId    String
+  businessId   String
+  revenue      String
+  orders       String
+  unitsSold    String
+  averageOrderValue String
+
+  dataset      Dataset         @relation(fields: [datasetId], references:[id])
+  processBusiness Business     @relation(fields: [businessId], references:[id])
+  processedAt  DateTime        @default(now())
 
 }
 
@@ -146,7 +164,7 @@ model Invitation{
 
 model Report {
   id           String          @id @default(cuid())
-  ownerId      String
+  generatedById String
   businessId   String?
   reportName   String
   reportType   ReportType
@@ -157,12 +175,12 @@ model Report {
   downloadAt   DateTime?
   downloadCount  Int          @default(0)
 
-  reportOwner    User            @relation(fields:[ownerId], references:[id])
+  reportOwner    User            @relation(fields:[generatedById], references:[id])
   reportBusiness Business?       @relation(fields:[businessId], references:[id], onDelete:SetNull)
 
-  @@index([ownerId])
+  @@index([generatedById])
   @@index([businessId])
-  @@index([ownerId, createdAt])
+  @@index([generatedById, createdAt])
 
 }
 

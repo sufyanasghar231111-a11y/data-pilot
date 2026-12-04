@@ -209,7 +209,7 @@ export async function GET(request: NextRequest) {
 
         await createAccessToken(user.id, user.role, session.id)
 
-        const dashboard = user.role === 'BUSINESS_OWNER' ? '/owner/business' : '/analyst/dashboard'
+        const dashboard = user.role === 'BUSINESS_OWNER' ? '/owner/business' : '/analyst/business'
 
         const response = NextResponse.redirect(
             new URL(dashboard, request.url)

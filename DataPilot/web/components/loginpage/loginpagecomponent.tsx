@@ -19,7 +19,7 @@ export default function LoginPageComponent() {
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl shadow-slate-200/50 dark:shadow-black/40 p-5 sm:p-6">
 
                     <div className="flex items-center justify-center mb-6">
-                        <div className="w-10 h-10 rounded-xl flex items-center justify-center">
+                        <div className="w-11 h-11 rounded-xl flex items-center justify-center">
                             <Image
                                 src={icon}
                                 className="w-full h-full object-cover"

@@ -33,17 +33,19 @@ export default function AllBusinessLeftSide() {
 
             <div className="px-4 pt-6 ">
 
-                <div className="flex items-center gap-3 mb-10 px-2">
-                    <div className="w-10 h-10 relative">
+                <div className="flex items-center gap-1.5 mb-7 px-3">
+                    <div className="relative w-12 h-12 shrink-0">
                         <Image
                             src={icon}
                             alt="DataPilot"
                             fill
-                            className="object-contain"
-                            sizes="40px"
+                            priority
+                            className="object-contain scale-125"
+                            sizes="48px"
                         />
                     </div>
-                    <h1 className="text-xl font-bold tracking-tight text-white">
+
+                    <h1 className="text-[21px] font-bold tracking-tight text-white">
                         DataPilot
                     </h1>
                 </div>
@@ -68,7 +70,7 @@ export default function AllBusinessLeftSide() {
                         flex items-center gap-3 px-3 py-3 rounded-md
                         text-sm font-medium transition-all duration-200
                         ${active
-                                        ? 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/20'
+                                        ? 'bg-blue-500/15 text-blue-400 border border-blue-500/20'
                                         : 'text-slate-400 hover:bg-slate-800/70 hover:text-white'
                                     }
                     `}
@@ -78,7 +80,7 @@ export default function AllBusinessLeftSide() {
                             </Link>
                         );
                     })}
-                    <div className="pt-73">
+                    <div className="pt-72.5">
                         <button onClick={handleLogout} className="flex items-end gap-3 px-3 py-3.5 rounded-md w-full 
                         text-sm font-medium transition-all duration-200  text-slate-400 hover:bg-slate-800/70 hover:text-white">
                             <RiLogoutBoxLine size={20} />

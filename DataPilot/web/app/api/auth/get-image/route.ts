@@ -4,7 +4,7 @@ import { NextRequest } from "next/server";
 
 export async function GET(request: NextRequest) {
     try {
-        await checkRole(request, ['BUSINESS_OWNER'])
+        await checkRole(request, ['BUSINESS_OWNER', 'BUSINESS_ANALYST'])
 
         const user = await OwnerSettingService.GetImage(request)
 

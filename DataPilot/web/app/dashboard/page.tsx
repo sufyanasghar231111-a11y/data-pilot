@@ -36,7 +36,7 @@ export default async function DashBoard() {
     }
 
     if (payload.role === 'BUSINESS_ANALYST') {
-        redirect('/analyst/dashboard')
+        redirect('/analyst/business')
     }
 
     return redirect('/auth/login')

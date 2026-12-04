@@ -6,7 +6,7 @@ import Link from "next/link";
 
 type Industry = | "Retail" | "E-commerce" | "Technology" | "Healthcare" | "Finance" | "Education" | "Manufacturing" | "Food & Beverage" | "Other";
 
-const industryConfig: Record<Industry, {
+export const industryConfig: Record<Industry, {
     label: string;
     icon: React.ElementType;
     style: string;

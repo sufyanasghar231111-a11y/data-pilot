@@ -5,7 +5,7 @@ import { NextRequest } from "next/server";
 
 export async function PATCH(request: NextRequest) {
     try {
-        await checkRole(request, ['BUSINESS_OWNER'])
+        await checkRole(request, ['BUSINESS_OWNER', 'BUSINESS_ANALYST'])
 
         const body = await request.json()
 

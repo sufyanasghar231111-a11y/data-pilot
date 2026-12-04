@@ -1,4 +1,5 @@
 import OwnerLeftSide from "@/components/ownerpagecomponent/OwnerLeftSide";
+import OwnerNav from "@/components/ownerpagecomponent/OwnerNav";
 import allowedPage from "@/libs/auth/allowedPage";
 import { ReactNode } from "react";
 export const instant = false
@@ -11,6 +12,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
                     <OwnerLeftSide />
                 </div>
                 <div className="w-[80%] min-h-screen  bg-[#0B1224]">
+                    <OwnerNav />
                     {children}
                 </div>
            

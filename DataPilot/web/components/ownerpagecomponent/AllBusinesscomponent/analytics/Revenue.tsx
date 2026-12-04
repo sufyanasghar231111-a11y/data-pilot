@@ -3,7 +3,7 @@ import { RiCalendarLine, RiLineChartLine } from "@remixicon/react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
 
 
-const data = [
+export const data = [
     { day: 1, value: 4000 },
     { day: 2, value: 5200 },
     { day: 3, value: 6500 },
@@ -38,7 +38,7 @@ const data = [
 ];
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const CustomTooltip = ({ active, payload }: any) => {
+export const CustomTooltip = ({ active, payload }: any) => {
     if (!active || !payload?.length) return null;
     const { day, value } = payload[0].payload;
     return (
@@ -61,11 +61,11 @@ export default function Revenue() {
         <div className="w-[63%] card px-3 py-2 rounded-md">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                    <RiLineChartLine size={20} className=" text-purple-500" />
+                    <RiLineChartLine size={20} className=" text-blue-500" />
                     <h1 className="text-sm font-semibold">Revenue Overview</h1>
                 </div>
                 <div className="rounded-md px-3 py-1.5 bg-[#0F172B] text-sm text-gray-300 flex items-center gap-3">
-                    <RiCalendarLine className="text-purple-400" size={18} />
+                    <RiCalendarLine className="text-blue-400" size={18} />
 
                     <input
                         type="date"
@@ -135,7 +135,7 @@ export default function Revenue() {
                             strokeWidth={2}
                             fill="url(#revenueFill)"
                             dot={false}
-                            activeDot={{ r: 5, fill: "#8b5cf6", stroke: "#fff", strokeWidth: 2 }}
+                            activeDot={{ r: 5, stroke: "#fff", strokeWidth: 2 }}
                         />
 
                     </AreaChart>

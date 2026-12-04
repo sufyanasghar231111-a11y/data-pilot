@@ -1,9 +1,12 @@
 "use client"
 import { useAppDispatch } from "@/hooks/reduxHook";
+import { getMyBusinessApi } from "@/services/frontend/analystApi";
 import { inviteAnalyst } from "@/services/frontend/ownerApi";
 import { setAddAnalyst } from "@/store/slice/businessSlice";
 import { tryCatch } from "@/utils/tryCatch";
-import { createContext, ReactNode, useContext, useState } from "react";
+import { createContext, ReactNode, useContext, useEffect, useState } from "react";
+import { AllBusiness } from "./BusinessContext";
+import { useAuth } from "./authContext";
 
 
 type InputFieldType = {
@@ -12,17 +15,25 @@ type InputFieldType = {
     password: string
 }
 
+type AnalystBusiness = {
+    business: AllBusiness
+}
+
 type AnalystProvider = {
     SendInvite: (id: string) => void
     setEmail: React.Dispatch<React.SetStateAction<string>>
     email: string;
     registerAnalyst: InputFieldType;
     handleAnalyst: (e: { target: { name: string; value: string; }; }) => void;
+    analystBusiness: AnalystBusiness[]
 }
+
+
 
 export const analystProvider = createContext<AnalystProvider | null>(null)
 export default function AnalystContext({ children }: { children: ReactNode }) {
     const [email, setEmail] = useState('')
+    const [analystBusiness, setAnalystBusiness] = useState<AnalystBusiness[]>([])
     const dispatch = useAppDispatch()
 
     const [registerAnalyst, setRegisterAnalyst] = useState<InputFieldType>({
@@ -30,6 +41,7 @@ export default function AnalystContext({ children }: { children: ReactNode }) {
         email: '',
         password: ''
     })
+    const { user, authReady } = useAuth()
 
     function handleAnalyst(e: { target: { name: string; value: string; }; }) {
 
@@ -47,13 +59,27 @@ export default function AnalystContext({ children }: { children: ReactNode }) {
         }
 
         dispatch(setAddAnalyst(false))
-
     }
 
+    async function GetBusiness() {
+        const [res, error] = await tryCatch(getMyBusinessApi())
 
+        if (error) {
+            console.log(error)
+            return
+        }
+        setAnalystBusiness(res?.data.getBusiness)
+    }
+
+    useEffect(() => {
+        if (user?.role !== 'BUSINESS_ANALYST' || !authReady) return
+
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        GetBusiness()
+    }, [authReady, user?.role])
 
     return (
-        <analystProvider.Provider value={{ SendInvite, setEmail, email, handleAnalyst, registerAnalyst }}>
+        <analystProvider.Provider value={{ SendInvite, setEmail, email, handleAnalyst, registerAnalyst, analystBusiness }}>
             {children}
         </analystProvider.Provider>
     )

@@ -7,7 +7,6 @@ export default function AnalyticsHeader() {
                     <h1 className="text-xl font-semibold">Analytics</h1>
                     <h1 className="text-sm text-gray-400">Overview of analytics across all your businesses.</h1>
                 </div>
-
             </div>
         </div>
     )

@@ -1,7 +1,7 @@
 "use client"
 import Image from "next/image";
 import icon from '@/assets/icon.png'
-import { RiBarChartLine, RiBuildingLine, RiDashboardLine, RiFileChartLine, RiLogoutBoxLine, RiNotification3Line, RiSettings3Line, RiTeamLine } from "@remixicon/react";
+import { RiBarChartLine, RiBuildingLine, RiDashboardLine, RiDatabase2Line, RiFileChartLine, RiLogoutBoxLine, RiSettings3Line, RiSparkling2Line, RiTeamLine } from "@remixicon/react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { useAuth, useLogin } from "@/contexts/authContext";
@@ -24,37 +24,42 @@ export default function OwnerLeftSide() {
     const link = [
         {
             name: 'Dashboard',
-            link: `/owner/business/${singleBusiness?.id}/dashboard`,
+            link: `/owner/business/${id}/dashboard`,
             icon: RiDashboardLine
         },
         {
             name: 'My Business',
-            link: `/owner/business/${singleBusiness?.id}/my-business`,
+            link: `/owner/business/${id}/my-business`,
             icon: RiBuildingLine
         },
         {
             name: 'Analytics',
-            link: `/owner/business/${singleBusiness?.id}/analytics`,
+            link: `/owner/business/${id}/analytics`,
             icon: RiBarChartLine
         },
         {
+            name: 'DataSet',
+            link: `/owner/business/${id}/dataset`,
+            icon: RiDatabase2Line
+        },
+        {
             name: 'Reports',
-            link: `/owner/business/${singleBusiness?.id}/reports`,
+            link: `/owner/business/${id}/reports`,
             icon: RiFileChartLine
         },
         {
+            name: 'Ai Insights',
+            link: `/owner/business/${id}/ai-insights`,
+            icon: RiSparkling2Line
+        },
+        {
             name: 'Team',
-            link: `/owner/business/${singleBusiness?.id}/team`,
+            link: `/owner/business/${id}/team`,
             icon: RiTeamLine
         },
         {
-            name: 'Notification',
-            link: `/owner/business/${singleBusiness?.id}/notifications`,
-            icon: RiNotification3Line
-        },
-        {
             name: 'Setting',
-            link: `/owner/business/${singleBusiness?.id}/setting`,
+            link: `/owner/business/${id}/setting`,
             icon: RiSettings3Line
         },
     ];
@@ -66,17 +71,19 @@ export default function OwnerLeftSide() {
 
             <div className="px-4 pt-6 ">
 
-                <div className="flex items-center gap-3 mb-10 px-2">
-                    <div className="w-10 h-10 relative">
+                <div className="flex items-center gap-1.5 mb-7 px-3">
+                    <div className="relative w-12 h-12 shrink-0">
                         <Image
                             src={icon}
                             alt="DataPilot"
                             fill
-                            className="object-contain"
-                            sizes="40px"
+                            priority
+                            className="object-contain scale-125"
+                            sizes="48px"
                         />
                     </div>
-                    <h1 className="text-xl font-bold tracking-tight text-white">
+
+                    <h1 className="text-[21px] font-bold tracking-tight text-white">
                         DataPilot
                     </h1>
                 </div>
@@ -101,7 +108,7 @@ export default function OwnerLeftSide() {
                         flex items-center gap-3 px-3 py-3 rounded-md
                         text-sm font-medium transition-all duration-200
                         ${active
-                                        ? 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/20'
+                                        ? 'bg-blue-500/15 text-blue-400 border border-blue-500/20'
                                         : 'text-slate-400 hover:bg-slate-800/70 hover:text-white'
                                     }
                     `}
@@ -111,7 +118,7 @@ export default function OwnerLeftSide() {
                             </Link>
                         );
                     })}
-                    <div className="pt-18.5">
+                    <div className="pt-7.5">
                         <button onClick={handleLogout} className="flex items-end gap-3 px-3 py-3.5 rounded-md w-full 
                         text-sm font-medium transition-all duration-200  text-slate-400 hover:bg-slate-800/70 hover:text-white">
                             <RiLogoutBoxLine size={20} />
