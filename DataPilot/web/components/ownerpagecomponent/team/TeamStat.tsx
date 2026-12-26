@@ -1,9 +1,12 @@
-
+"use client"
 import { RiArrowUpLongLine, RiEqualLine } from "@remixicon/react";
 import StatData from "./StatData";
 
+
 export default function TeamStat() {
     const data = StatData();
+    
+
 
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 px-3 pt-3 pb-2">
@@ -26,29 +29,29 @@ export default function TeamStat() {
                                 </p>
 
                                 <h1 className="text-2xl font-semibold tracking-tight text-white">
-                                    {elem.value.toLocaleString()}
+                                    {elem.value || 0}
                                 </h1>
                             </div>
                         </div>
 
                         <div className="mt-4 flex items-center gap-2 border-t border-[#26334B] pt-3">
-                            <div className={`flex shrink-0 items-center gap-1 rounded-full px-2 py-1 ${elem.vsLastMonth > 0
-                                    ? "text-green-400 bg-green-500/10"
-                                    : elem.vsLastMonth < 0
-                                        ? "text-red-400 bg-red-500/10"
-                                        : "text-gray-400 bg-gray-500/10"
+                            <div className={`flex shrink-0 items-center gap-1 rounded-full px-2 py-1 ${Number(elem.vsLastMonth) > 0
+                                ? "text-green-400 bg-green-500/10"
+                                : Number(elem.vsLastMonth) < 0
+                                    ? "text-red-400 bg-red-500/10"
+                                    : "text-gray-400 bg-gray-500/10"
                                 }`}>
                                 {elem.vsLastMonth === 0 ? (
                                     <RiEqualLine size={14} />
                                 ) : (
                                     <RiArrowUpLongLine
                                         size={14}
-                                        className={elem.vsLastMonth < 0 ? "-rotate-180" : ""}
+                                        className={Number(elem.vsLastMonth) < 0 ? "-rotate-180" : ""}
                                     />
                                 )}
 
                                 <span className="text-xs font-semibold">
-                                    {Math.abs(elem.vsLastMonth)}%
+                                    {Math.abs(Number(elem.vsLastMonth || 0))}%
                                 </span>
                             </div>
 

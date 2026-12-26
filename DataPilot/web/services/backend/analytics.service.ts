@@ -31,14 +31,14 @@ export class AnalyticsService {
 
             prisma.report.count({
                 where: {
-                    ownerId: owner.userId
+                    generatedById: owner.userId
                 }
             }),
 
             prisma.report.count(
                 {
                     where: {
-                        ownerId: owner.userId,
+                        generatedById: owner.userId,
                         createdAt: {
                             gte: lastMonth,
                             lt: currentMonth
@@ -49,7 +49,7 @@ export class AnalyticsService {
 
             prisma.report.count({
                 where: {
-                    ownerId: owner.userId,
+                    generatedById: owner.userId,
                     createdAt: {
                         gte: currentMonth,
                         lt: nextMonth
@@ -62,7 +62,7 @@ export class AnalyticsService {
                     where: {
                         role: 'ANALYST',
                         business: {
-                            OwnerId: owner.userId
+                            generatedById: owner.userId
                         },
                         createdAt: {
                             gt: lastMonth,
@@ -77,7 +77,7 @@ export class AnalyticsService {
                     where: {
                         role: 'ANALYST',
                         business: {
-                            OwnerId: owner.userId
+                            generatedById: owner.userId
                         },
                         createdAt: {
                             gt: currentMonth,
@@ -90,7 +90,7 @@ export class AnalyticsService {
             prisma.business.count(
                 {
                     where: {
-                        OwnerId: owner.userId,
+                        generatedById: owner.userId,
                         createdAt: {
                             gt: lastMonth,
                             lt: currentMonth
@@ -102,7 +102,7 @@ export class AnalyticsService {
             prisma.business.count(
                 {
                     where: {
-                        OwnerId: owner.userId,
+                        generatedById: owner.userId,
                         createdAt: {
                             gt: currentMonth,
                             lt: nextMonth

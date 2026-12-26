@@ -8,6 +8,24 @@ import {
     RiTeamFill,
 } from "@remixicon/react";
 
+ export const reportTypeStyle: Record<string, {
+        color: string;
+        icon: React.ElementType;
+    }> = {
+        SALES: {
+            color: "bg-blue-500/10 text-blue-400",
+            icon: RiShoppingCart2Fill,
+        },
+        REVENUE: {
+            color: "bg-emerald-500/10 text-emerald-400",
+            icon: RiMoneyDollarCircleFill,
+        },
+        TEAM: {
+            color: "bg-amber-500/10 text-amber-400",
+            icon: RiTeamFill,
+        },
+    };
+
 export default function AllReportDetail() {
     const reports = [
         {
@@ -51,23 +69,7 @@ export default function AllReportDetail() {
         Failed: "bg-red-500/10 text-red-400",
     };
 
-    const reportTypeStyle: Record<string, {
-        color: string;
-        icon: React.ElementType;
-    }> = {
-        SALES: {
-            color: "bg-blue-500/10 text-blue-400",
-            icon: RiShoppingCart2Fill,
-        },
-        REVENUE: {
-            color: "bg-emerald-500/10 text-emerald-400",
-            icon: RiMoneyDollarCircleFill,
-        },
-        TEAM: {
-            color: "bg-amber-500/10 text-amber-400",
-            icon: RiTeamFill,
-        },
-    };
+  
 
 
 

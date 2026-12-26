@@ -35,6 +35,7 @@ model User {
   userData    Dataset[]
   reportOwner Report[]
   account     Account[]
+  reportDownload  ReportDownload[]
 
 }
 
@@ -80,6 +81,8 @@ model Business {
   invitation   Invitation[]
   reportBusiness Report[]
   processBusiness ProcessedData[]
+  businessEmbedding SearchEmbedding[]
+  businessDownload  ReportDownload[]
 
   @@index([OwnerId])
 
@@ -100,6 +103,7 @@ model BusinessMember {
 
   @@index([businessId])
 
+  businessMemberEmbedding    SearchEmbedding[]
 }
 
 model Dataset {
@@ -110,6 +114,7 @@ model Dataset {
   fileName     String
   originalFilePath String
   processFilePath  String?
+  fileSize         Int?
 
   status       DatasetStatus   @default(PENDING)
   errormessage String?
@@ -126,6 +131,7 @@ model Dataset {
   updatedAt    DateTime        @updatedAt
 
   dataset      ProcessedData[]    
+  datasetEmbedding  SearchEmbedding[]
 
   @@index([businessId])
   @@index([userId])
@@ -173,7 +179,7 @@ model Report {
   status       ReportStatus   @default(GENERATING) 
   createdAt    DateTime       @default(now())
   downloadAt   DateTime?
-  downloadCount  Int          @default(0)
+  reportSize   Int?
 
   reportOwner    User            @relation(fields:[generatedById], references:[id])
   reportBusiness Business?       @relation(fields:[businessId], references:[id], onDelete:SetNull)
@@ -182,6 +188,42 @@ model Report {
   @@index([businessId])
   @@index([generatedById, createdAt])
 
+  reportDownload     ReportDownload[]
+  reportEmbedding    SearchEmbedding[]
+
+}
+
+model ReportDownload {
+  id           String          @id @default(cuid())
+  reportId     String
+  userId       String
+  createdAt    DateTime       @default(now())
+  businessId   String
+
+  report       Report         @relation(fields: [reportId], references: [id], onDelete:Cascade)
+  user         User           @relation(fields: [userId], references: [id])
+  businessDownload Business   @relation(fields: [businessId], references: [id])
+}
+
+model SearchEmbedding {
+  id               String        @id @default(cuid())
+  businessId       String?           @unique
+  datasetId        String?           @unique
+  reportId         String?           @unique
+  businessMemberId String?           @unique
+
+  content          String
+  embedding        Unsupported("vector(768)")
+  embeddingModel   String            @default("gemini-embedding-2")
+
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  businessEmbedding Business?        @relation(fields:[businessId], references:[id])
+  datasetEmbedding  Dataset?         @relation(fields:[datasetId], references:[id])
+  reportEmbedding   Report?          @relation(fields:[reportId], references:[id])
+  businessMemberEmbedding  BusinessMember? @relation(fields:[businessMemberId], references:[id])
+  
 }
 
 enum Role {

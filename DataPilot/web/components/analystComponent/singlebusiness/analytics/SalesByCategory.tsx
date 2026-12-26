@@ -37,7 +37,7 @@ export default function SalesByCategory() {
                         </PieChart>
                     </ResponsiveContainer>
                     <div className=" absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
-                        <h1 className="text-xl font-semibold">Rs. 890K</h1>
+                        <h1 className="text-lg font-semibold">Rs. 890K</h1>
                         <h1 className="text-xs text-gray-300">Total Revenue</h1>
                     </div>
 

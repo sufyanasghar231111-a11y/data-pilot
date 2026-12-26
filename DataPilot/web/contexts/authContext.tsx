@@ -1,10 +1,12 @@
 "use client"
+import { useAppDispatch } from "@/hooks/reduxHook";
 import { setAccessToken } from "@/libs/tokenGeneration";
 import { loginApi, logoutApi, otpVerifyApi, registerApi, tokenRotationApi } from "@/services/frontend/authApi";
 import { getImageApi } from "@/services/frontend/settingApi";
+import { setSingleBusiness } from "@/store/slice/businessSlice";
 import { AuthUser } from "@/types/userType";
 import { tryCatch } from "@/utils/tryCatch";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 
 type LoginInput = {
@@ -82,6 +84,16 @@ export default function AuthContext({ children }: { children: ReactNode }) {
             [e.target.name]: e.target.value
         }))
     }
+
+    const pathName = usePathname()
+    const dispatch = useAppDispatch()
+
+    useEffect(() => {
+        if (pathName === '/owner/business') {
+            dispatch(setSingleBusiness(null))
+        }
+
+    }, [dispatch, pathName])
 
     const router = useRouter()
 

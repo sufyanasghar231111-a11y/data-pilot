@@ -2,9 +2,10 @@ import getAuthUser from "@/libs/auth/getAuthUser";
 import prisma from "@/libs/db";
 import { AppError } from "@/utils/AppError";
 import { NextRequest } from "next/server";
-import crypto from 'crypto'
+import crypto, { randomUUID } from 'crypto'
 import { Resend } from "resend";
 import bcrypt from "bcryptjs";
+import { embeddingModel } from "@/libs/embedding.model";
 
 export const resend = new Resend(process.env.RESEND_API_KEY)
 
@@ -143,7 +144,6 @@ export class OwnerService {
             const accepted = await tx.invitation.updateMany(
                 {
                     where: {
-                        id: invitation.id,
                         acceptedAt: null,
                         expireAt: { gt: now },
                         status: 'PENDING'
@@ -171,15 +171,53 @@ export class OwnerService {
                 }
             )
 
-            await tx.businessMember.create(
+            const businessMember = await tx.businessMember.create(
                 {
                     data: {
                         userId: createAnalyst.id,
                         businessId: invitation.businessId,
                         role: 'ANALYST',
+                    },
+                    include: {
+                        user: {
+                            select: {
+                                username: true,
+                                email: true
+                            }
+                        }
                     }
                 }
             )
+
+            if (businessMember) {
+                const content = [
+                    `Username: ${businessMember.user.username}`,
+                    `Email: ${businessMember.user.email}`,
+                ].join('\n')
+
+                const embedding = await embeddingModel(content)
+
+                await tx.$executeRaw`
+        INSERT INTO "SearchEmbedding" (
+        "id",
+        "businessMemberId",
+        "content",
+        "embedding",
+        "embeddingModel",
+        "createdAt",
+        "updatedAt"
+        )
+        VALUES (
+        ${randomUUID()},
+        ${businessMember.id},
+        ${content},
+        ${JSON.stringify(embedding)}::vector(768),
+        ${"gemini-embedding-2"},
+        NOW(), NOW()
+        )
+        
+        `
+            }
 
             return createAnalyst
         })
@@ -243,7 +281,8 @@ export class OwnerService {
                     where: {
                         id,
                         status: 'PENDING',
-                        email: user.email
+                        email: user.email,
+                        expireAt: { gt: new Date() }
                     }
                 }
             )
@@ -252,20 +291,21 @@ export class OwnerService {
                 throw new Error("Invitation not found or already accepted")
             }
 
-            const updateInvitation = await tx.invitation.update(
+            const updateInvitation = await tx.invitation.updateMany(
                 {
                     where: {
-                        id: id,
                         status: 'PENDING',
-                        email: user?.email
+                        email: user?.email,
+                        expireAt:{gt:new Date()}
                     },
                     data: {
-                        status: 'ACCEPTED'
+                        status: 'ACCEPTED',
+                        acceptedAt: new Date()
                     }
                 }
             )
 
-            await tx.businessMember.upsert(
+            const businessMember = await tx.businessMember.upsert(
                 {
                     where: {
                         userId_businessId: {
@@ -280,9 +320,42 @@ export class OwnerService {
                         userId: analyst.userId,
                         businessId: invitation.businessId,
                         role: 'ANALYST'
+                    },
+                    select: {
+                        user: true,
+                        id: true,
                     }
                 }
             )
+
+            if (businessMember) {
+                const content = [
+                    `Username: ${businessMember.user.username}`,
+                    `Email: ${businessMember.user.email}`,
+                ].join('\n')
+
+                const embedding = await embeddingModel(content)
+
+                await tx.$executeRaw`
+                 INSERT INTO "SearchEmbedding" (
+                 "id",
+                 "businessMemberId",
+                 "content",
+                 "embedding",
+                 "embeddingModel",
+                 "createdAt",
+                 "updatedAt"
+                 )
+                 VALUES (
+                 ${randomUUID()},
+                 ${businessMember.id},
+                 ${content},
+                 ${JSON.stringify(embedding)}::vector(768),
+                 ${"gemini-embedding-2"},
+                 NOW(), NOW()
+                 )`
+            }
+
 
             return updateInvitation
 

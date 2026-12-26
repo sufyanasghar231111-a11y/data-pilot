@@ -3,9 +3,10 @@ import { useAuth } from "@/contexts/authContext"
 import { useBusiness, useUpdateBusiness } from "@/contexts/BusinessContext"
 import { useAppDispatch, useAppSelector } from "@/hooks/reduxHook"
 import { updateBusinessApi } from "@/services/frontend/businessApi"
-import { setUpdateBusinessModal } from "@/store/slice/businessSlice"
+import { setSingleBusiness, setUpdateBusinessModal } from "@/store/slice/businessSlice"
 import { singleBusinessThunk } from "@/store/thunk/businessThunk"
 import { tryCatch } from "@/utils/tryCatch"
+import { useParams } from "next/navigation"
 import { useEffect } from "react"
 
 export default function UpdateModal() {
@@ -15,11 +16,14 @@ export default function UpdateModal() {
     const { updateBusinessModal } = useAppSelector((state) => state.updateBusinessModal)
     const { authReady, user } = useAuth()
 
-    const id = toggle
+    const data = toggle
+    const { id } = useParams()
+    const businessId = data || String(id)
     async function UpdateBusiness(e: { preventDefault: () => void }) {
         e.preventDefault()
-        if (!id) return
-        const [res, error] = await tryCatch(updateBusinessApi(id, {
+        
+        if (!businessId) return
+        const [res, error] = await tryCatch(updateBusinessApi(businessId, {
             name: updateBusiness.name,
             description: updateBusiness.description,
             industry: updateBusiness.industry
@@ -32,7 +36,7 @@ export default function UpdateModal() {
 
         setBusiness((prev) =>
             prev.map((elem) =>
-                elem.id === id ?
+                elem.id === businessId ?
                     {
                         ...elem,
                         name: res?.data.updateBusiness.name,
@@ -42,13 +46,15 @@ export default function UpdateModal() {
             )
         )
 
+        dispatch(setSingleBusiness(res?.data.updateBusiness))
+
         dispatch(setUpdateBusinessModal(false))
     }
 
     useEffect(() => {
-        if (!authReady || user?.role !== 'BUSINESS_OWNER' || !id) return
-        dispatch(singleBusinessThunk(id))
-    }, [authReady, dispatch, id, user?.role])
+        if (!authReady || user?.role !== 'BUSINESS_OWNER' || !data) return
+        dispatch(singleBusinessThunk(data))
+    }, [authReady, data, dispatch, user?.role])
 
     return (
         <>

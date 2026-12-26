@@ -1,14 +1,16 @@
+"use client"
+import { useUpdateBusiness } from "@/contexts/BusinessContext";
 import { RiDatabase2Fill, RiFileChartLine, RiMoneyDollarCircleFill, RiUser3Fill } from "@remixicon/react";
 
 export default function StatData() {
-
+    const { stat } = useUpdateBusiness()
     const data = [
         {
             name: "Total Users",
-            value: 10,
+            value: stat.totalMember,
             icon: RiUser3Fill,
             color: "bg-blue-500/15 text-blue-400",
-            vsLastMonth: 10,
+            vsLastMonth: stat.memberPercentage,
         },
         {
             name: "Total Revenue",
@@ -19,17 +21,17 @@ export default function StatData() {
         },
         {
             name: "Total Reports",
-            value: 10,
+            value: stat.totalReport,
             icon: RiFileChartLine,
             color: "bg-amber-500/15 text-amber-400",
-            vsLastMonth: 10,
+            vsLastMonth: stat.reportPercentage,
         },
         {
             name: "Total Datasets",
-            value: 10,
+            value: stat.totalDataSet,
             icon: RiDatabase2Fill,
             color: "bg-cyan-500/15 text-cyan-400",
-            vsLastMonth: 10,
+            vsLastMonth: stat.datasetPercentage,
         },
     ];
 

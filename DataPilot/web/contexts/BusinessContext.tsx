@@ -1,7 +1,7 @@
 "use client"
-import { createSingleBusinessApi, getAllbusinessApi, getBusinessStatApi, updateBusinessApi } from "@/services/frontend/businessApi";
+import { createSingleBusinessApi, getAllbusinessApi, getBusinessStatApi, singleBusinessStat } from "@/services/frontend/businessApi";
 import { tryCatch } from "@/utils/tryCatch";
-import { createContext, ReactNode, useContext, useEffect, useState } from "react";
+import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from "react";
 import { useAuth } from "./authContext";
 import { BusinessStatus } from "@/app/generated/prisma/enums";
 import { useAppDispatch, useAppSelector } from "@/hooks/reduxHook";
@@ -22,7 +22,7 @@ export type AllBusiness = {
     id: string,
     name: string,
     description: string,
-    industry: string,
+    industry: | "RETAIL" | "E_COMMERCE" | "TECHNOLOGY" | "HEALTHCARE" | "FINANCE" | "EDUCATION" | "MANUFACTURING" | "FOOD_AND_BEVERAGE" | "Other",
     createdAt: string,
     updatedAt: string,
     status: BusinessStatus | null,
@@ -65,9 +65,26 @@ type BusinessType = {
     setBusiness: React.Dispatch<React.SetStateAction<AllBusiness[]>>
 }
 
+type SingleStat = {
+    totalMember: number,
+    memberPercentage: number,
+    totalReport: number,
+    reportPercentage: number,
+    totalDataSet: number,
+    datasetPercentage: number,
+    statusActive: number,
+    statusInActive: number,
+    statusSuspended: number,
+    newThisMonthTeam: number,
+    newThisMonthDataSet: number,
+    newThisMonthReport: number
+}
+
 type UpdateType = {
     updateBusiness: InputField;
     handleChangeUpdate: (e: { target: { name: string; value: string; }; }) => void;
+    stat: SingleStat,
+    setStat: React.Dispatch<React.SetStateAction<SingleStat>>
 }
 
 export const businessProvider = createContext<BusinessType | null>(null)
@@ -103,6 +120,23 @@ export default function BusinessContext({ children }: { children: ReactNode }) {
         description: '',
         industry: ''
     })
+
+    const [stat, setStat] = useState<SingleStat>({
+        totalMember: 0,
+        memberPercentage: 0,
+        totalReport: 0,
+        reportPercentage: 0,
+        totalDataSet: 0,
+        datasetPercentage: 0,
+        statusActive: 0,
+        statusInActive: 0,
+        statusSuspended: 0,
+        newThisMonthTeam: 0,
+        newThisMonthDataSet: 0,
+        newThisMonthReport: 0
+
+    })
+
 
     function handleChangeBusiness(e: { target: { name: string; value: string; }; }) {
         setBusinessCreate((prev) => ({
@@ -144,8 +178,8 @@ export default function BusinessContext({ children }: { children: ReactNode }) {
         }
 
         setBusiness((prev) => [
+            res?.data.createBusiness,
             ...prev,
-            res?.data.createBusiness
         ])
 
         dispatch(setBusinessCreateModal(false))
@@ -197,9 +231,40 @@ export default function BusinessContext({ children }: { children: ReactNode }) {
         })
     }, [singleBusiness])
 
+    const SingleBusinessStat = useCallback(async () => {
+        const [res, error] = await tryCatch(singleBusinessStat(String(singleBusiness?.id)))
+
+        if (error) {
+            console.log(error);
+            return
+        }
+
+        setStat({
+            totalMember: res?.data.totalMember,
+            memberPercentage: res?.data.memberPercentage,
+            totalReport: res?.data.totalReport,
+            reportPercentage: res?.data.reportPercentage,
+            totalDataSet: res?.data.totalDataSet,
+            datasetPercentage: res?.data.datasetPercentage,
+            statusActive: res?.data.statusActive,
+            statusInActive: res?.data.statusInActive,
+            statusSuspended: res?.data.statusSuspended,
+            newThisMonthTeam: res?.data.newThisMonthTeam,
+            newThisMonthDataSet: res?.data.newThisMonthDataSet,
+            newThisMonthReport: res?.data.newThisMonthReport
+        })
+    }, [singleBusiness?.id])
+
+    useEffect(() => {
+        if (!authReady) return
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        SingleBusinessStat()
+    }, [SingleBusinessStat, authReady])
+
+
     return (
         <businessProvider.Provider value={{ getBusiness, CreateBusiness, businessStat, toggle, setToggle, handleChangeBusiness, businessCreate, setBusiness }}>
-            <updateProvider.Provider value={{ updateBusiness, handleChangeUpdate }}>
+            <updateProvider.Provider value={{ updateBusiness, handleChangeUpdate, stat, setStat }}>
                 {children}
             </updateProvider.Provider>
         </businessProvider.Provider>

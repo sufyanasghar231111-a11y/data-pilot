@@ -3,6 +3,7 @@ import { updatePreferenceApi, updateProfileApi } from "@/services/frontend/setti
 import { tryCatch } from "@/utils/tryCatch";
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 import { useAuth } from "./authContext";
+import { downloadReportApi, viewReportApi } from "@/services/frontend/reportApi";
 
 type UpdateType = {
     username: string,
@@ -29,6 +30,12 @@ type PreferenceProviderType = {
     preference: PreferenceType;
     handleChangePreference: (e: { target: { name: string; value: string; }; }) => void;
     UpdatePreference: () => void;
+    downloadReport: (reportId: string, format: string, name: string) => void;
+    viewReport: (reportId: string, format: string, name: string) => void;
+    loadingGenerateReport: string | null;
+    loadingView: boolean
+    reportId: string | null
+    setReportId: React.Dispatch<React.SetStateAction<string | null>>;
 }
 
 export const SettingProvider = createContext<SettingProviderType | null>(null)
@@ -49,6 +56,9 @@ export default function OwnerSettingContext({ children }: { children: ReactNode 
         dateFormat: ''
     })
     const { user, initialization } = useAuth()
+    const [loadingGenerateReport, setLoadingGenerateReport] = useState<string | null>(null)
+    const [loadingView, setLoadingView] = useState(false)
+    const [reportId, setReportId] = useState<string | null>(null)
 
     function handleChange(e: { target: { name: string; value: string; }; }) {
         setUpdateProfile((prev) => ({
@@ -139,9 +149,54 @@ export default function OwnerSettingContext({ children }: { children: ReactNode 
         }
     }, [user])
 
+    async function downloadReport(reportId: string, format: string, name: string) {
+        if (!reportId) return
+        setLoadingGenerateReport(reportId)
+
+        const [res, error] = await tryCatch(downloadReportApi(reportId))
+
+        if (error) {
+            console.log(error)
+        }
+
+        const url = window.URL.createObjectURL(res?.data)
+
+        const a = document.createElement('a')
+        a.href = url
+
+        if (format === 'PDF') {
+            a.download = `${name}.pdf`
+        }
+        else {
+            a.download = `${name}.csv`
+        }
+
+        document.body.appendChild(a)
+        a.click()
+        a.remove()
+
+        window.URL.revokeObjectURL(url)
+
+        setLoadingGenerateReport(null)
+    }
+
+    async function viewReport(reportId: string, format: string, name: string) {
+        setLoadingView(true)
+        const [res, error] = await tryCatch(viewReportApi(reportId))
+
+        if (error) {
+            console.log(error);
+        }
+
+        setLoadingView(false)
+
+        window.open(res?.data.data.signedUrl, '_blank')
+
+    }
+
     return (
         <SettingProvider.Provider value={{ handleChange, updateProfile, UpdateProfile, setRemovePfp, pfp, setPfp, preview, setPreview }}>
-            <PreferenceProvider.Provider value={{ preference, handleChangePreference, UpdatePreference }}>
+            <PreferenceProvider.Provider value={{ preference, handleChangePreference, UpdatePreference, downloadReport, loadingGenerateReport, viewReport, loadingView, reportId, setReportId }}>
                 {children}
             </PreferenceProvider.Provider>
         </SettingProvider.Provider>

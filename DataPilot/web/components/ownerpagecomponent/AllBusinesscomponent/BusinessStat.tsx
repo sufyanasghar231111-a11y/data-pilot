@@ -1,5 +1,5 @@
 "use client"
-import { RiArrowUpLongLine } from "@remixicon/react";
+import { RiArrowUpLongLine, RiEqualLine } from "@remixicon/react";
 import StatData from "./StatData";
 
 export default function BusinessStat() {
@@ -33,8 +33,11 @@ export default function BusinessStat() {
                         </div>
 
                         <div className="mt-4 flex items-center gap-2 border-t border-[#26334B] pt-3">
-                            <div className="flex shrink-0 items-center gap-1 rounded-full bg-green-500/10 px-2 py-1 text-green-400">
-                                <RiArrowUpLongLine size={14} />
+                            <div className={`flex shrink-0 items-center gap-1 rounded-full ${elem.new > 0 ? 'text-green-500 bg-green-500/10' : elem.new === 0 ? 'text-gray-500 bg-gray-500/10' : 'text-red-500 bg-red-500/10'} px-2 py-1 `}>
+                                {
+                                    elem.new > 0 ? <RiArrowUpLongLine size={14} /> : <RiEqualLine size={14} />
+                                }
+                                
                                 <span className="text-xs font-semibold">
                                     {elem.new}
                                 </span>

@@ -4,13 +4,14 @@ import { useBusiness } from "@/contexts/BusinessContext";
 import { useAppDispatch, useAppSelector } from "@/hooks/reduxHook";
 import { setAddAnalyst } from "@/store/slice/businessSlice";
 import { RiBarChartBoxLine, RiCloseLine, RiMailSendLine } from "@remixicon/react";
+import { useParams } from "next/navigation";
 
 export default function AddAnalystModal() {
     const dispatch = useAppDispatch()
     const { addAnalyst } = useAppSelector((state) => state.addAnalyst)
     const { SendInvite, setEmail, email } = useAnalyst()
     const { toggle } = useBusiness()
-
+    const { id } = useParams()
     return (
         <>
             {
@@ -27,7 +28,7 @@ export default function AddAnalystModal() {
                                     </p>
                                 </div>
 
-                                <button className="text-gray-400 hover:text-white">
+                                <button onClick={() => { dispatch(setAddAnalyst(false)) }} className="text-gray-400 hover:text-white">
                                     <RiCloseLine size={21} />
                                 </button>
                             </div>
@@ -74,9 +75,10 @@ export default function AddAnalystModal() {
                                 </button>
 
                                 <button onClick={() => {
-                                    if (!toggle) return
-                                    SendInvite(toggle)
-                                }} type='button' className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-sm font-medium text-white flex items-center gap-2">
+                                    const businessId = toggle || String(id)
+                                    if (!businessId) return
+                                    SendInvite(businessId)
+                                }} type='button' className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-sm font-medium text-white flex items-center gap-2">
                                     <RiMailSendLine size={16} />
                                     Send Invitation
                                 </button>

@@ -1,7 +1,10 @@
 import getAuthUser from "@/libs/auth/getAuthUser";
 import prisma from "@/libs/db";
+import { embeddingModel } from "@/libs/embedding.model";
+import { businessQueue } from "@/libs/queue/business.queue";
 import { AppError } from "@/utils/AppError";
 import { NextRequest } from "next/server";
+import { randomUUID } from "node:crypto";
 
 export class BusinessService {
 
@@ -62,6 +65,18 @@ export class BusinessService {
             }
         )
 
+        if (createBusiness) {
+            const content =
+                `Name: ${createBusiness.name}
+                Industry: ${createBusiness.industry}
+                Description: ${createBusiness.description}`
+
+            await businessQueue.add('business-creation', {
+                content,
+                businessId: createBusiness.id
+            })
+        }
+
         return createBusiness
 
     }
@@ -104,6 +119,9 @@ export class BusinessService {
                             }
                         }
                     }
+                },
+                orderBy: {
+                    createdAt: 'desc'
                 }
             }
         )
@@ -122,6 +140,19 @@ export class BusinessService {
             }
         )
 
+        const findBusiness = await prisma.business.findFirst(
+            {
+                where: {
+                    id: businessId,
+                    OwnerId: owner.userId
+                }
+            }
+        )
+
+        if (!findBusiness) {
+            throw new AppError('business is not found', 404)
+        }
+
         if (!find) {
             throw new AppError('user is not found', 404)
         }
@@ -139,7 +170,7 @@ export class BusinessService {
                     industry: true,
                     createdAt: true,
                     updatedAt: true,
-                    status:true,
+                    status: true,
                     owner: {
                         select: {
                             id: true,
@@ -312,6 +343,43 @@ export class BusinessService {
                 }
             }
         )
+
+        if (updateBusiness) {
+            const content = `
+            Name: ${updateBusiness.name}
+            Industry: ${updateBusiness.industry}
+            Description: ${updateBusiness.description}
+            `
+
+            const embedding = await embeddingModel(content)
+
+            await prisma.$executeRaw`
+            INSERT INTO "SearchEmbedding" (
+            "id",
+            "businessId",
+            "content",
+            "embedding",
+            "embeddingModel",
+            "createdAt",
+            "updatedAt"
+            )
+            VALUES(
+            ${randomUUID()},
+            ${updateBusiness.id},
+            ${content},
+            ${JSON.stringify(embedding)}::vector(768),
+            ${"gemini-embedding-2"},
+            NOW(), NOW()
+            )
+
+            ON CONFLICT ("businessId")
+            DO UPDATE SET
+            "content" = EXCLUDED."content",
+            "embedding" = EXCLUDED."embedding",
+            "embeddingModel" = EXCLUDED."embeddingModel",
+            "updatedAt" = NOW()
+            `
+        }
 
         return updateBusiness
 

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import { RiArrowUpLine, RiBox3Fill, RiMoneyDollarCircleFill, RiNumbersLine, RiShoppingCartFill } from "@remixicon/react";
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 const data = [
     { date: "Jan", revenue: 42000, orders: 120 },
@@ -13,7 +13,7 @@ const data = [
     { date: "Jul", revenue: 58000, orders: 168 },
     { date: "Aug", revenue: 67000, orders: 195 },
     { date: "Sep", revenue: 63000, orders: 182 },
-    { date: "Oct", revenue: 76000, orders: 215 },
+    { date: "Oct", revenue: 76000, orders: 2150 },
     { date: "Nov", revenue: 82000, orders: 235 },
     { date: "Dec", revenue: 91000, orders: 2600 },
 ];
@@ -84,23 +84,27 @@ export default function SalesOverview() {
                         <button className="text-xs flex items-center gap-1.5"> <span className="w-2 h-2 rounded-full bg-purple-500"></span> Revenue</button>
                         <button className="text-xs flex items-center gap-1.5"> <span className="w-2 h-2 rounded-full bg-blue-500"></span> Orders</button>
                     </div>
-                    <div className="h-[200px] ">
-                        <ResponsiveContainer width='100%' height='100%'>
-                            <AreaChart data={data} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
+                    <div className="h-[200px]">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <BarChart
+                                data={data}
+                                margin={{ top: 10, right: 10, left: -15, bottom: 0 }}
+                                barGap={3}
+                                barCategoryGap="5%"
+                            >
                                 <defs>
-                                    <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="0%" stopColor="#8b5cf6" stopOpacity={0.45} />
-                                        <stop offset="100%" stopColor="#8b5cf6" stopOpacity={0.02} />
+                                    <linearGradient id="revBar" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stopColor="#8b5cf6" stopOpacity={1} />
+                                        <stop offset="100%" stopColor="#8b5cf6" stopOpacity={0.55} />
                                     </linearGradient>
-                                    <linearGradient id="userGrad" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.35} />
-                                        <stop offset="100%" stopColor="#3b82f6" stopOpacity={0.02} />
+                                    <linearGradient id="orderBar" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stopColor="#3b82f6" stopOpacity={1} />
+                                        <stop offset="100%" stopColor="#3b82f6" stopOpacity={0.55} />
                                     </linearGradient>
                                 </defs>
-                                <CartesianGrid
-                                    vertical={false}
-                                    stroke="rgba(255,255,255,0.05)"
-                                />
+
+                                <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.05)" />
+
                                 <XAxis
                                     dataKey="date"
                                     interval={0}
@@ -109,7 +113,7 @@ export default function SalesOverview() {
                                     tick={{ fill: "#7d86ad", fontSize: 11 }}
                                 />
                                 <YAxis
-                                    yAxisId='left'
+                                    yAxisId="left"
                                     domain={[0, 10000]}
                                     ticks={[0, 2000, 4000, 6000, 8000, 10000]}
                                     tickFormatter={(v) => (v === 0 ? "0" : `${v / 1000}k`)}
@@ -118,35 +122,27 @@ export default function SalesOverview() {
                                     tick={{ fill: "#7d86ad", fontSize: 11 }}
                                 />
                                 <YAxis yAxisId="right" domain={[0, 24]} hide />
+
                                 <Tooltip
                                     content={<CustomTooltip />}
-                                    cursor={{
-                                        stroke: "rgba(255,255,255,0.18)",
-                                        strokeDasharray: "4 4",
-                                    }}
+                                    cursor={{ fill: "rgba(255,255,255,0.04)" }}
                                 />
 
-                                <Area
+                                <Bar
                                     yAxisId="left"
-                                    type="monotone"
                                     dataKey="revenue"
-                                    stroke="#8b5cf6"
-                                    strokeWidth={2}
-                                    fill="url(#revGrad)"
-                                    activeDot={{ r: 5, fill: "#0b0f1e", stroke: "#fff", strokeWidth: 2 }}
+                                    fill="url(#revBar)"
+                                    radius={[2, 2, 0, 0]}
+                                    maxBarSize={10}
                                 />
-
-                                <Area
+                                <Bar
                                     yAxisId="right"
-                                    type="monotone"
                                     dataKey="orders"
-                                    stroke="#3b82f6"
-                                    strokeWidth={2}
-                                    fill="url(#userGrad)"
-                                    activeDot={{ r: 4, fill: "#3b82f6", stroke: "#0b0f1e", strokeWidth: 2 }}
+                                    fill="url(#orderBar)"
+                                    radius={[2, 2, 0, 0]}
+                                    maxBarSize={10}
                                 />
-
-                            </AreaChart>
+                            </BarChart>
                         </ResponsiveContainer>
                     </div>
                 </div>

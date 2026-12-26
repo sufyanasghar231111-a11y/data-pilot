@@ -3,66 +3,67 @@ import { useBusiness } from "@/contexts/BusinessContext";
 import BusinessDetailModal from "@/modals/BusinessDetailModel";
 import { RiApps2Line, RiArrowRightLongLine, RiBankLine, RiBuilding2Line, RiCalendar2Line, RiComputerLine, RiGraduationCapLine, RiHeartPulseLine, RiMoreLine, RiRestaurantLine, RiShoppingCart2Line, RiStore2Line, RiTeamLine } from "@remixicon/react";
 import Link from "next/link";
+import { ElementType } from "react";
 
-type Industry = | "Retail" | "E-commerce" | "Technology" | "Healthcare" | "Finance" | "Education" | "Manufacturing" | "Food & Beverage" | "Other";
+export type Industry = | "RETAIL" | "E_COMMERCE" | "TECHNOLOGY" | "HEALTHCARE" | "FINANCE" | "EDUCATION" | "MANUFACTURING" | "FOOD_AND_BEVERAGE" | "Other";
 
 export const industryConfig: Record<Industry, {
     label: string;
-    icon: React.ElementType;
+    icon: ElementType;
     style: string;
     statusColor: string;
     indicator: string;
 }> = {
-    Retail: {
+    RETAIL: {
         label: "Retail",
         icon: RiStore2Line,
         style: "bg-blue-500/10 text-blue-400 border-blue-500/20",
         statusColor: "bg-blue-500/10 text-blue-400 border-blue-500/20",
         indicator: "bg-blue-500"
     },
-    "E-commerce": {
+    "E_COMMERCE": {
         label: "E-commerce",
         icon: RiShoppingCart2Line,
         style: "bg-purple-500/10 text-purple-400 border-purple-500/20",
         statusColor: "bg-purple-500/10 text-purple-400 border-purple-500/20",
         indicator: "bg-purple-500"
     },
-    Technology: {
+    TECHNOLOGY: {
         label: "Technology",
         icon: RiComputerLine,
         style: "bg-cyan-500/10 text-cyan-400 border-cyan-500/20",
         statusColor: "bg-cyan-500/10 text-cyan-400 border-cyan-500/20",
         indicator: "bg-cyan-500"
     },
-    Healthcare: {
+    HEALTHCARE: {
         label: "Healthcare",
         icon: RiHeartPulseLine,
         style: "bg-red-500/10 text-red-400 border-red-500/20",
         statusColor: "bg-red-500/10 text-red-400 border-red-500/20",
         indicator: "bg-red-500"
     },
-    Finance: {
+    FINANCE: {
         label: "Finance",
         icon: RiBankLine,
         style: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
         statusColor: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
         indicator: "bg-emerald-500"
     },
-    Education: {
+    EDUCATION: {
         label: "Education",
         icon: RiGraduationCapLine,
         style: "bg-amber-500/10 text-amber-400 border-amber-500/20",
         statusColor: "bg-amber-500/10 text-amber-400 border-amber-500/20",
         indicator: "bg-amber-500"
     },
-    Manufacturing: {
+    MANUFACTURING: {
         label: "Manufacturing",
         icon: RiBuilding2Line,
         style: "bg-orange-500/10 text-orange-400 border-orange-500/20",
         statusColor: "bg-orange-500/10 text-orange-400 border-orange-500/20",
         indicator: "bg-orange-500"
     },
-    "Food & Beverage": {
+    "FOOD_AND_BEVERAGE": {
         label: "Food & Beverage",
         icon: RiRestaurantLine,
         style: "bg-pink-500/10 text-pink-400 border-pink-500/20",
@@ -92,12 +93,13 @@ export default function AllBusinessDetail() {
         <div className="px-4  flex items-center flex-wrap gap-3 bg-[#0B1224] pb-4">
             {
                 getBusiness.map((elem) => {
-                    const status = industryConfig[elem.industry as 'Other']
-                    const Icon = status.icon
+                    const status = industryConfig[elem.industry]
+                    const Icon = status?.icon ?? RiApps2Line
+                    
                     return <div key={elem.id} className="w-85 shrink-0 rounded-xl border border-[#26334B] bg-[#111C33] p-4 transition-all duration-300">
                         <div className="flex items-start justify-between relative">
                             <div className="flex min-w-0 items-center gap-3">
-                                <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${status.style} border`}>
+                                <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${status?.style} border`}>
                                     <Icon size={23} />
                                 </div>
 
@@ -106,9 +108,9 @@ export default function AllBusinessDetail() {
                                         {elem.name}
                                     </h1>
 
-                                    <span className={`mt-1 inline-flex items-center gap-1.5 rounded-full border ${status.statusColor} px-2.5 py-0.5 text-xs font-medium `}>
-                                        <span className={`h-1.5 w-1.5 rounded-full ${status.indicator}`} />
-                                        {status.label}
+                                    <span className={`mt-1 inline-flex items-center gap-1.5 rounded-full border ${status?.statusColor} px-2.5 py-0.5 text-xs font-medium `}>
+                                        <span className={`h-1.5 w-1.5 rounded-full ${status?.indicator}`} />
+                                        {status?.label}
                                     </span>
                                     <span className={`mt-1 ml-2 inline-flex items-center gap-1.5 rounded-full border ${elem.status === 'INACTIVE' && 'bg-gray-500/10 border-gray-500 text-gray-500'} ${elem.status === 'ACTIVE' && 'bg-green-500/10 border-green-500 text-green-500'} ${elem.status === 'SUSPENDED' && 'bg-amber-500/10 border-amber-500 text-amber-500'} px-2.5 py-0.5 text-[10px] font-medium  `}>
                                         <span className={`h-1.5 w-1.5 rounded-full ${elem.status === 'INACTIVE' && 'bg-gray-500'} ${elem.status === 'ACTIVE' && 'bg-green-500'} ${elem.status === 'SUSPENDED' && 'bg-amber-500'} `} />

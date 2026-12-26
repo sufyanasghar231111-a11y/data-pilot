@@ -2,7 +2,6 @@ import DashBoardHeader from "@/components/ownerpagecomponent/dashboard/DashBoard
 import DashboardOverview from "@/components/ownerpagecomponent/dashboard/DashboardOverview";
 import DashBoardStat from "@/components/ownerpagecomponent/dashboard/dashBoardStat";
 import RecentData from "@/components/ownerpagecomponent/dashboard/RecentData";
-import OwnerNav from "@/components/ownerpagecomponent/OwnerNav";
 
 export default function DashBoard() {
 

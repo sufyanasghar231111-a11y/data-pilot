@@ -1,10 +1,27 @@
+"use client"
+import { useAuth } from "@/contexts/authContext";
+import { useAppDispatch, useAppSelector } from "@/hooks/reduxHook";
+import { deleteMemberThunk, teamMemberThunk } from "@/store/thunk/businessThunk";
+import { Names } from "@/utils/Names";
+import { TimeAgo } from "@/utils/Time";
 import {
     RiArrowRightLongLine,
     RiMoreLine,
     RiTeamFill
 } from "@remixicon/react";
+import { useEffect } from "react";
 
 export default function TeamMember() {
+    const { getTeam } = useAppSelector((state) => state.teamMember)
+    const { authReady, user } = useAuth()
+    const dispatch = useAppDispatch()
+    const { singleBusiness } = useAppSelector((state) => state.singleBusiness)
+    useEffect(() => {
+        if (!authReady || user?.role !== 'BUSINESS_OWNER' || !singleBusiness?.id) return
+
+        dispatch(teamMemberThunk({businessId:singleBusiness?.id, page:1,role:''}))
+
+    }, [authReady, dispatch, singleBusiness?.id, user?.role])
     return (
         <div className="card w-[60%] overflow-hidden rounded-lg">
             <div className="flex items-center justify-between border-b border-[#26334B] px-4 py-3">
@@ -49,143 +66,48 @@ export default function TeamMember() {
                     Status
                 </div>
             </div>
+            {
+                getTeam?.getTeamMember.slice(0, 4).map((elem) => {
+                    return <div key={elem.user.id} className="grid grid-cols-[1.5fr_2fr_1.2fr_1.5fr_1fr] items-center gap-2 px-4 py-2 transition-colors hover:bg-[#151F35]/50 border-b border-[#26334B] ">
+                        <div className="flex min-w-0 items-center gap-2">
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-blue-500/20 bg-blue-500/10 text-xs font-semibold text-blue-400">
+                                <Names username={elem.user.username} />
+                            </div>
+                            <div className="truncate text-xs font-medium text-gray-200">
+                                {elem.user.username}
+                            </div>
+                        </div>
 
-            <div className="grid grid-cols-[1.5fr_2fr_1.2fr_1.5fr_1fr] items-center gap-2 px-4 py-2 transition-colors hover:bg-[#151F35]/50 border-t border-[#26334B] ">
-                <div className="flex min-w-0 items-center gap-2">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-blue-500/20 bg-blue-500/10 text-xs font-semibold text-blue-400">
-                        S
+                        <div className="truncate text-xs text-gray-400">
+                            {elem.user.email}
+                        </div>
+
+                        <div>
+                            <span className={`inline-flex rounded-full border ${elem.user.role === 'BUSINESS_OWNER' ? 'border-blue-500/20 bg-blue-500/10 text-blue-400' : 'border-amber-500/20 bg-amber-500/10 text-amber-400'} px-2.5 py-1 text-[10px] font-medium `}>
+                                {elem.user.role}
+                            </span>
+                        </div>
+
+                        <div className="text-xs text-gray-400">
+                            {
+                                user && (
+                                    <TimeAgo time={elem.user.createdAt} timeZone={user.timeZone ?? 'Asia/Karachi'} dateFormat={user.dateFormat || 'YYYY-MM-DD'} />
+                                )
+                            }
+                        </div>
+
+                        <div className="flex items-center justify-between gap-1">
+                            <span className="inline-flex rounded-full border border-green-500/20 bg-green-500/10 px-2.5 py-1 text-[10px] font-medium text-green-400">
+                                Active
+                            </span>
+
+                            <button onClick={() => { dispatch(deleteMemberThunk({ businesId: elem.businessId, id: elem.user.id })) }} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-[#26334B] hover:text-gray-200">
+                                <RiMoreLine size={18} />
+                            </button>
+                        </div>
                     </div>
-                    <div className="truncate text-xs font-medium text-gray-200">
-                        Sufyan Asghar
-                    </div>
-                </div>
-
-                <div className="truncate text-xs text-gray-400">
-                    sufyanasghar231111@gmail.com
-                </div>
-
-                <div>
-                    <span className="inline-flex rounded-full border border-blue-500/20 bg-blue-500/10 px-2.5 py-1 text-[10px] font-medium text-blue-400">
-                        Owner
-                    </span>
-                </div>
-
-                <div className="text-xs text-gray-400">
-                    Oct 1, 2026
-                </div>
-
-                <div className="flex items-center justify-between gap-1">
-                    <span className="inline-flex rounded-full border border-green-500/20 bg-green-500/10 px-2.5 py-1 text-[10px] font-medium text-green-400">
-                        Active
-                    </span>
-
-                    <button className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-[#26334B] hover:text-gray-200">
-                        <RiMoreLine size={18} />
-                    </button>
-                </div>
-            </div>
-            <div className="grid grid-cols-[1.5fr_2fr_1.2fr_1.5fr_1fr] items-center gap-2 px-4 py-2 transition-colors hover:bg-[#151F35]/50 border-t border-[#26334B] ">
-                <div className="flex min-w-0 items-center gap-2">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-blue-500/20 bg-blue-500/10 text-xs font-semibold text-blue-400">
-                        S
-                    </div>
-                    <div className="truncate text-xs font-medium text-gray-200">
-                        Sufyan Asghar
-                    </div>
-                </div>
-
-                <div className="truncate text-xs text-gray-400">
-                    sufyanasghar231111@gmail.com
-                </div>
-
-                <div>
-                    <span className="inline-flex rounded-full border border-blue-500/20 bg-blue-500/10 px-2.5 py-1 text-[10px] font-medium text-blue-400">
-                        Owner
-                    </span>
-                </div>
-
-                <div className="text-xs text-gray-400">
-                    Oct 1, 2026
-                </div>
-
-                <div className="flex items-center justify-between gap-1">
-                    <span className="inline-flex rounded-full border border-green-500/20 bg-green-500/10 px-2.5 py-1 text-[10px] font-medium text-green-400">
-                        Active
-                    </span>
-
-                    <button className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-[#26334B] hover:text-gray-200">
-                        <RiMoreLine size={18} />
-                    </button>
-                </div>
-            </div>
-            <div className="grid grid-cols-[1.5fr_2fr_1.2fr_1.5fr_1fr] items-center gap-2 px-4 py-2 transition-colors hover:bg-[#151F35]/50 border-t border-[#26334B] ">
-                <div className="flex min-w-0 items-center gap-2">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-blue-500/20 bg-blue-500/10 text-xs font-semibold text-blue-400">
-                        S
-                    </div>
-                    <div className="truncate text-xs font-medium text-gray-200">
-                        Sufyan Asghar
-                    </div>
-                </div>
-
-                <div className="truncate text-xs text-gray-400">
-                    sufyanasghar231111@gmail.com
-                </div>
-
-                <div>
-                    <span className="inline-flex rounded-full border border-blue-500/20 bg-blue-500/10 px-2.5 py-1 text-[10px] font-medium text-blue-400">
-                        Owner
-                    </span>
-                </div>
-
-                <div className="text-xs text-gray-400">
-                    Oct 1, 2026
-                </div>
-
-                <div className="flex items-center justify-between gap-1">
-                    <span className="inline-flex rounded-full border border-green-500/20 bg-green-500/10 px-2.5 py-1 text-[10px] font-medium text-green-400">
-                        Active
-                    </span>
-
-                    <button className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-[#26334B] hover:text-gray-200">
-                        <RiMoreLine size={18} />
-                    </button>
-                </div>
-            </div>
-            <div className="grid grid-cols-[1.5fr_2fr_1.2fr_1.5fr_1fr] items-center gap-2 px-4 py-2 transition-colors hover:bg-[#151F35]/50 border-t border-[#26334B] ">
-                <div className="flex min-w-0 items-center gap-2">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-blue-500/20 bg-blue-500/10 text-xs font-semibold text-blue-400">
-                        S
-                    </div>
-                    <div className="truncate text-xs font-medium text-gray-200">
-                        Sufyan Asghar
-                    </div>
-                </div>
-
-                <div className="truncate text-xs text-gray-400">
-                    sufyanasghar231111@gmail.com
-                </div>
-
-                <div>
-                    <span className="inline-flex rounded-full border border-blue-500/20 bg-blue-500/10 px-2.5 py-1 text-[10px] font-medium text-blue-400">
-                        Owner
-                    </span>
-                </div>
-
-                <div className="text-xs text-gray-400">
-                    Oct 1, 2026
-                </div>
-
-                <div className="flex items-center justify-between gap-1">
-                    <span className="inline-flex rounded-full border border-green-500/20 bg-green-500/10 px-2.5 py-1 text-[10px] font-medium text-green-400">
-                        Active
-                    </span>
-
-                    <button className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-[#26334B] hover:text-gray-200">
-                        <RiMoreLine size={18} />
-                    </button>
-                </div>
-            </div>
+                })
+            }
         </div>
     );
 }

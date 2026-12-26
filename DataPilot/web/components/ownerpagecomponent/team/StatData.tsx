@@ -1,3 +1,7 @@
+"use client"
+import { useAnalytic } from "@/contexts/AnalyticContext";
+import { useBusiness, useUpdateBusiness } from "@/contexts/BusinessContext";
+import { useAppSelector } from "@/hooks/reduxHook";
 import {
     RiTeamFill,
     RiMailSendFill,
@@ -5,20 +9,22 @@ import {
 } from "@remixicon/react";
 
 export default function StatData() {
+    const { stat } = useUpdateBusiness()
+    const { getTeam} = useAppSelector((state) => state.teamMember )
     const data = [
         {
             name: "Total Members",
-            value: 10,
+            value: stat.totalMember,
             icon: RiTeamFill,
             color: "bg-blue-500/15 text-blue-400",
-            vsLastMonth: 10,
+            vsLastMonth: stat.memberPercentage,
         },
         {
             name: "Pending Invites",
-            value: 10,
+            value: getTeam?.pendingRequest,
             icon: RiMailSendFill,
             color: "bg-amber-500/15 text-amber-400",
-            vsLastMonth: 10,
+            vsLastMonth: getTeam?.invitationPercentage,
         },
         {
             name: "Active Analysts",

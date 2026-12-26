@@ -1,21 +1,49 @@
 "use client"
 import { useAuth } from "@/contexts/authContext"
+import { useAppDispatch, useAppSelector } from "@/hooks/reduxHook"
+import { setSearchInput } from "@/store/slice/businessSlice"
+import { setSearchModal } from "@/store/slice/searchSlice"
 import { Names } from "@/utils/Names"
 import { RiArrowDownSLine, RiNotification2Line, RiSearch2Line } from "@remixicon/react"
+import { useRouter } from "next/navigation"
 
 export default function OwnerNav() {
     const { user } = useAuth()
+    const dispatch = useAppDispatch()
+    const { searchInput } = useAppSelector((state) => state.searchInput)
+    const { singleBusiness } = useAppSelector((state) => state.singleBusiness)
+    const router = useRouter()
+
+    function handleSubmit(e: { preventDefault: () => void }) {
+        e.preventDefault()
+        dispatch(setSearchModal(false))
+        dispatch(setSearchInput(''))
+        if (searchInput === '') return
+        if (singleBusiness?.id) {
+            router.push(`/owner/business/${singleBusiness.id}/search?search=${encodeURIComponent(searchInput)}`)
+        }
+        else {
+            router.push(`/owner/search?search=${encodeURIComponent(searchInput)}`)
+        }
+    }
+
     return (
-        <div className=" h-16 bg-[#0F172B] border-b border-[#1E293B] fixed w-[80%] z-200">
+        <div onClick={() => { dispatch(setSearchModal(false)) }} className=" h-16 bg-[#0F172B] border-b border-[#1E293B] fixed w-[80%] z-200">
             <div className="flex items-center justify-between w-full h-full px-6 gap-6">
 
-                <form className="flex-1">
-                    <div className="w-[55%] flex items-center gap-3 px-4 py-3 
+                <form onSubmit={handleSubmit} className="flex-1">
+                    <div onClick={(e) => {
+                        e.stopPropagation()
+                        dispatch(setSearchModal(true))
+                    }} className="w-[55%] flex items-center gap-3 px-4 py-3 
                 bg-[#080E20] border border-[#252F46] rounded-xl
                 transition-all duration-200
                 ">
                         <RiSearch2Line className="text-[#94A3B8] w-5 h-5 shrink-0" />
-                        <input
+                        <input onChange={(elem) => {
+                            dispatch(setSearchInput(elem.target.value))
+                        }}
+                            value={searchInput}
                             type="text"
                             placeholder="Search anything..."
                             className="outline-none text-sm w-full bg-transparent text-[#E2E8F0] placeholder:text-[#64748B]"

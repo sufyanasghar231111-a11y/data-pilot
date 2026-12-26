@@ -1,15 +1,17 @@
 "use client"
-import { RiLineChartLine, RiUser3Fill } from "@remixicon/react";
+import { useUpdateBusiness } from "@/contexts/BusinessContext";
+import { RiUser3Fill } from "@remixicon/react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 
 export default function BusinessStatus() {
-
+    const { stat } = useUpdateBusiness()
     const data = [
-        { label: 'Active', value: 1, color: '#8b5cf6' },
-        { label: 'InActive', value: 0, color: '#06b6d4' },
-        { label: 'Suspended', value: 0, color: '#10b981' },
+        { label: 'Active', value: stat.statusActive, color: '#8b5cf6' },
+        { label: 'InActive', value: stat.statusInActive, color: '#06b6d4' },
+        { label: 'Suspended', value: stat.statusSuspended, color: '#10b981' },
     ]
 
+    const total = Number(stat.statusActive) + Number(stat.statusInActive) + Number(stat.statusSuspended)
     return (
         <div className="w-[35%] card px-3 py-2 rounded-md">
             <div className="flex items-center ">
@@ -43,7 +45,7 @@ export default function BusinessStatus() {
                         </PieChart>
                     </ResponsiveContainer>
                     <div className=" absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
-                        <h1 className="text-2xl font-semibold">1</h1>
+                        <h1 className="text-2xl font-semibold">{total}</h1>
                         <h1 className="text-xs text-gray-300">Total</h1>
                     </div>
                 </div>
@@ -58,7 +60,7 @@ export default function BusinessStatus() {
                                         {elem.label}
                                     </h1>
                                 </div>
-                                
+
                                 <div className="text-sm font-semibold  w-12 text-right tabular-nums">
                                     {elem.value}
                                 </div>

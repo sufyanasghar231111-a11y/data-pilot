@@ -80,15 +80,16 @@ export default function BusinessCreateModal() {
                                         className="w-full bg-[#0B1427] border border-[#26334B] rounded-lg px-3 py-2.5 text-sm text-white outline-none focus:border-blue-500"
                                     >
                                         <option value="" disabled>Select industry</option>
-                                        <option value="Retail">Retail</option>
-                                        <option value="E-commerce">E-commerce</option>
-                                        <option value="Technology">Technology</option>
-                                        <option value="Healthcare">Healthcare</option>
-                                        <option value="Finance">Finance</option>
-                                        <option value="Education">Education</option>
-                                        <option value="Manufacturing">Manufacturing</option>
-                                        <option value="Food & Beverage">Food & Beverage</option>
-                                        <option value="Other">Other</option>
+                                        <option value="RETAIL">Retail</option>
+                                        <option value="E_COMMERCE">E-commerce</option>
+                                        <option value="MANUFACTURING">Manufacturing</option>
+                                        <option value="FOOD_AND_BEVERAGE">Food & Beverage</option>
+                                        <option value="HEALTHCARE">Healthcare</option>
+                                        <option value="EDUCATION">Education</option>
+                                        <option value="TECHNOLOGY">Technology</option>
+                                        <option value="FINANCE">Finance</option>
+                                        <option value="REAL_ESTATE">Real Estate</option>
+                                        <option value="OTHER">Other</option>
                                     </select>
                                 </div>
 

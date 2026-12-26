@@ -1,5 +1,4 @@
 import checkRole from "@/libs/auth/checkrouterole";
-import prisma from "@/libs/db";
 import { BusinessService } from "@/services/backend/business.service";
 import { AppError } from "@/utils/AppError";
 import { NextRequest } from "next/server";

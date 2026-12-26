@@ -7,6 +7,7 @@ import StoreProvider from "@/store/StoreProvider";
 import AnalystContext from "@/contexts/AnalystContext";
 import AnalyticContext from "@/contexts/AnalyticContext";
 import OwnerSettingContext from "@/contexts/OwnerSettingContext";
+import SearchContext from "@/contexts/SearchContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -36,9 +37,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <AnalystContext>
                 <AnalyticContext>
                   <OwnerSettingContext>
-                    <div>
-                      {children}
-                    </div>
+                    <SearchContext >
+                      <div>
+                        {children}
+                      </div>
+                    </SearchContext>
                   </OwnerSettingContext>
                 </AnalyticContext>
               </AnalystContext>

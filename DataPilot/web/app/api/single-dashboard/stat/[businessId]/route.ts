@@ -8,12 +8,12 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         await checkRole(request, 'BUSINESS_OWNER')
         const { businessId } = await params
 
-        const [totalMember, memberPercentage, totalReport, reportPercentage, totalDataSet, datasetPercentage] = await SingleBusinessDashBoardService.DashBoardStat(request, businessId)
+        const [totalMember, memberPercentage, totalReport, reportPercentage, totalDataSet, datasetPercentage, statusActive, statusInActive, statusSuspended, newThisMonthTeam, newThisMonthDataSet, newThisMonthReport] = await SingleBusinessDashBoardService.DashBoardStat(request, businessId)
 
         return Response.json(
             {
                 message: "Successful get",
-                totalMember, memberPercentage, totalReport, reportPercentage, totalDataSet, datasetPercentage
+                totalMember, memberPercentage, totalReport, reportPercentage, totalDataSet, datasetPercentage, statusActive, statusInActive, statusSuspended, newThisMonthTeam, newThisMonthDataSet, newThisMonthReport
             },
             {
                 status: 200

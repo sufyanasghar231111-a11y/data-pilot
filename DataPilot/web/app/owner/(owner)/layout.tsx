@@ -8,7 +8,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
     await allowedPage('BUSINESS_OWNER')
     return (
         <div className="w-full h-screen relative flex">
-            <AddAnalystModal />
+            
             <div className="w-[20%] h-[100%] ">
                 <AllBusinessLeftSide />
             </div>
